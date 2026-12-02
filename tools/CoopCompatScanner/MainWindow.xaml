@@ -1,0 +1,12 @@
+<Window x:Class="CoopCompatScanner.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CoopCompatScanner"
+        Title="Coop Compat Scanner"
+        Width="1240" Height="800" MinWidth="940" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Keep.BgDeep}" Foreground="{StaticResource Keep.TextMain}" FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+    <local:ScannerView x:Name="View"/>
+</Window>

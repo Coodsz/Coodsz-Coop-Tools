@@ -1,0 +1,395 @@
+<UserControl x:Class="CoopCompatScanner.ScannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:CoopCompatScanner"
+             Background="{StaticResource Keep.BgDeep}" Foreground="{StaticResource Keep.TextMain}" FontFamily="Segoe UI" FontSize="13"
+             UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Shown"/>
+        <Style TargetType="ScrollBar" BasedOn="{StaticResource Keep.ScrollBar}"/>
+
+        <!-- A line that takes no room while it has nothing to say (a problem, a hint, an empty state). -->
+        <Style x:Key="Line" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Problem" TargetType="TextBlock" BasedOn="{StaticResource Line}">
+            <Setter Property="Foreground" Value="{StaticResource Keep.Red}"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style x:Key="Empty" TargetType="TextBlock" BasedOn="{StaticResource Line}">
+            <Setter Property="Foreground" Value="{StaticResource Keep.TextDim}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="MaxWidth" Value="320"/>
+        </Style>
+        <Style x:Key="ColumnHead" TargetType="TextBlock" BasedOn="{StaticResource Keep.Label}">
+            <Setter Property="Margin" Value="8,0"/>
+        </Style>
+
+        <!-- A folder path: cut in the middle of the row when the window is narrow, whole in the hover tip. -->
+        <Style x:Key="PathText" TargetType="TextBlock">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
+
+        <!-- The scanner's verdict in its colour, from green (Works as is) to red (Blocked). Unresolved is plain text,
+             and a mod that could not be read is grey. -->
+        <Style x:Key="VerdictText" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource Keep.TextDim}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Verdict}" Value="{x:Static local:ScanVerdict.WorksAsIs}">
+                    <Setter Property="Foreground" Value="{StaticResource Keep.Success}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Verdict}" Value="{x:Static local:ScanVerdict.SettingsSyncOnly}">
+                    <Setter Property="Foreground" Value="{StaticResource Keep.Accent}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Verdict}" Value="{x:Static local:ScanVerdict.ThinAdapter}">
+                    <Setter Property="Foreground" Value="{StaticResource Keep.Warning}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Verdict}" Value="{x:Static local:ScanVerdict.RealWork}">
+                    <Setter Property="Foreground" Value="{StaticResource Keep.OrangeInk}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Verdict}" Value="{x:Static local:ScanVerdict.Blocked}">
+                    <Setter Property="Foreground" Value="{StaticResource Keep.Red}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Verdict}" Value="{x:Static local:ScanVerdict.Unresolved}">
+                    <Setter Property="Foreground" Value="{StaticResource Keep.TextMain}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <!-- The manual review flag next to a higher category. -->
+        <Style x:Key="ReviewTag" TargetType="TextBlock" BasedOn="{StaticResource Line}">
+            <Setter Property="Foreground" Value="{StaticResource Keep.WarningInk}"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
+
+        <!-- A dark list: no frame of its own, rows that light up under the mouse and stay lit when selected. -->
+        <Style x:Key="DarkList" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{StaticResource Keep.TextMain}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/>
+        </Style>
+        <Style x:Key="Row" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Keep.ModRowFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" BorderBrush="{StaticResource Keep.Line}" BorderThickness="0,0,0,1" SnapsToDevicePixels="True">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Keep.BgRaised}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Keep.NavSelected}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Keep.Accent}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Bar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{StaticResource Keep.BgInput}" BorderBrush="{StaticResource Keep.BorderInput}" BorderThickness="1" CornerRadius="3"/>
+                            <Border x:Name="PART_Indicator" Background="{StaticResource Keep.Accent}" CornerRadius="3" HorizontalAlignment="Left"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- The header. -->
+        <Border Grid.Row="0" Style="{StaticResource Keep.HeaderBar}">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Coop Compat Scanner" Style="{StaticResource Keep.PageTitle}"/>
+                <TextBlock Text="Reads a mod's DLLs and says how it should do in Bannerlord Coop. It never runs or changes a mod." Style="{StaticResource Keep.Dim}"/>
+            </StackPanel>
+        </Border>
+
+        <!-- The three folders, each with its own Change. -->
+        <Border Grid.Row="1" Style="{StaticResource Keep.Card}" Margin="16,16,16,0" Padding="14,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.Resources>
+                    <Style x:Key="Name" TargetType="TextBlock" BasedOn="{StaticResource Keep.Dim}">
+                        <Setter Property="VerticalAlignment" Value="Center"/>
+                        <Setter Property="Margin" Value="0,0,16,0"/>
+                    </Style>
+                    <Style x:Key="Change" TargetType="Button" BasedOn="{StaticResource Keep.BtnGhost}">
+                        <Setter Property="MinHeight" Value="28"/>
+                        <Setter Property="Margin" Value="0,3"/>
+                        <Setter Property="Content" Value="Change"/>
+                    </Style>
+                </Grid.Resources>
+
+                <TextBlock Grid.Row="0" Text="Bannerlord" Style="{StaticResource Name}"/>
+                <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding GameText}" Style="{StaticResource PathText}"/>
+                <Button Grid.Row="0" Grid.Column="2" Style="{StaticResource Change}" Command="{Binding ChangeGameCommand}"
+                        ToolTip="Pick the Bannerlord folder" AutomationProperties.Name="Change the Bannerlord folder"/>
+
+                <TextBlock Grid.Row="1" Text="Workshop mods" Style="{StaticResource Name}"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding WorkshopText}" Style="{StaticResource PathText}"/>
+                <Button Grid.Row="1" Grid.Column="2" Style="{StaticResource Change}" Command="{Binding ChangeWorkshopCommand}"
+                        ToolTip="Pick Steam's Workshop folder for Bannerlord (261550)" AutomationProperties.Name="Change the Workshop folder"/>
+
+                <TextBlock Grid.Row="2" Text="Bannerlord Coop" Style="{StaticResource Name}"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CoopText}" Style="{StaticResource PathText}"/>
+                <Button Grid.Row="2" Grid.Column="2" Style="{StaticResource Change}" Command="{Binding ChangeCoopCommand}"
+                        ToolTip="Pick the Bannerlord Coop folder" AutomationProperties.Name="Change the Coop folder"/>
+
+                <TextBlock Grid.Row="3" Grid.ColumnSpan="3" Text="{Binding PathProblem}" Style="{StaticResource Problem}" Margin="0,4,0,2"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="260"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- The mod list. -->
+            <Border Grid.Column="0" Style="{StaticResource Keep.Card}" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBox Grid.Row="0" Style="{StaticResource Keep.Text}" Tag="Search mods"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Search mods"/>
+                    <DockPanel Grid.Row="1" Margin="0,4,0,4" LastChildFill="False">
+                        <Button DockPanel.Dock="Left" Content="Tick all" Style="{StaticResource Keep.BtnLink}" Command="{Binding TickAllCommand}"/>
+                        <Button DockPanel.Dock="Left" Content="Tick none" Style="{StaticResource Keep.BtnLink}" Command="{Binding TickNoneCommand}"/>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding TickedText}" Style="{StaticResource Keep.Dim}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <ListBox Grid.Row="2" ItemsSource="{Binding VisibleMods}" Style="{StaticResource DarkList}" ItemContainerStyle="{StaticResource Row}"
+                             IsEnabled="{Binding IsIdle}" AutomationProperties.Name="Mods">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox IsChecked="{Binding IsChecked}" Style="{StaticResource Keep.Check}" Margin="0,3" ToolTip="{Binding Folder}"
+                                          AutomationProperties.Name="{Binding Name}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Style="{StaticResource Keep.Label}">
+                                            <Run Text="{Binding SourceText, Mode=OneWay}"/>
+                                            <Run Text="  "/>
+                                            <Run Text="{Binding Version, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </CheckBox>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Grid.Row="2" Text="{Binding ModsEmptyText}" Style="{StaticResource Empty}" MaxWidth="250"/>
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <TextBlock Text="{Binding ListProblem}" Style="{StaticResource Problem}" Margin="0,0,0,6"/>
+                        <Button Content="Scan a folder" Style="{StaticResource Keep.BtnGhost}" Command="{Binding ScanFolderCommand}"
+                                ToolTip="Pick a mod folder and scan it on its own."/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- The scan and its results. -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="3*" MinHeight="140"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="2*" MinHeight="130"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" LastChildFill="False">
+                    <Button DockPanel.Dock="Left" Content="Scan" Style="{StaticResource Keep.BtnPrimary}" MinWidth="110" Command="{Binding ScanCommand}"
+                            ToolTip="Scan every ticked mod"/>
+                    <Button DockPanel.Dock="Left" Content="Stop" Style="{StaticResource Keep.BtnGhost}" Margin="8,0,0,0" Command="{Binding CancelCommand}"
+                            Visibility="{Binding IsScanning, Converter={StaticResource Shown}}" ToolTip="Stop after the mod being scanned"/>
+                    <Button DockPanel.Dock="Right" Content="Save results" Style="{StaticResource Keep.BtnGhost}" Margin="8,0,0,0" Command="{Binding SaveCommand}"
+                            ToolTip="Save a JSON file with every detail and a text file to read"/>
+                    <Button DockPanel.Dock="Right" Content="Copy summary" Style="{StaticResource Keep.BtnGhost}" Command="{Binding CopySummaryCommand}"
+                            ToolTip="Copy one line per mod, ready to paste"/>
+                </DockPanel>
+
+                <StackPanel Grid.Row="1" Margin="0,10,0,10">
+                    <ProgressBar Style="{StaticResource Bar}" Minimum="0" Maximum="{Binding ProgressMax}" Value="{Binding ProgressValue, Mode=OneWay}"
+                                 Visibility="{Binding IsScanning, Converter={StaticResource Shown}}" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Line}" Foreground="{StaticResource Keep.TextDim}"/>
+                </StackPanel>
+
+                <!-- The results table. -->
+                <Border Grid.Row="2" Style="{StaticResource Keep.Card}" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <!-- The right padding is the list's scroll bar, so the headings sit over their columns. -->
+                        <Border Grid.Row="0" BorderBrush="{StaticResource Keep.Line}" BorderThickness="0,0,0,1" Padding="0,8,8,8" Background="{StaticResource Keep.BgPanel}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="2*" MinWidth="120"/>
+                                    <ColumnDefinition Width="100"/>
+                                    <ColumnDefinition Width="190"/>
+                                    <ColumnDefinition Width="3*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Mod" Style="{StaticResource ColumnHead}"/>
+                                <TextBlock Grid.Column="1" Text="Version" Style="{StaticResource ColumnHead}"/>
+                                <TextBlock Grid.Column="2" Text="Verdict" Style="{StaticResource ColumnHead}"/>
+                                <TextBlock Grid.Column="3" Text="Main reason" Style="{StaticResource ColumnHead}"/>
+                            </Grid>
+                        </Border>
+                        <ListBox Grid.Row="1" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}" Style="{StaticResource DarkList}"
+                                 ItemContainerStyle="{StaticResource Row}" ScrollViewer.VerticalScrollBarVisibility="Visible" Padding="0"
+                                 AutomationProperties.Name="Results">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,7">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*" MinWidth="120"/>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition Width="190"/>
+                                            <ColumnDefinition Width="3*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding Name}" Margin="8,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding Mod.Folder}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Version}" Margin="8,0" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Keep.TextDim}"/>
+                                        <StackPanel Grid.Column="2" Margin="8,0" ToolTip="{Binding Meaning}">
+                                            <TextBlock Text="{Binding VerdictText}" Style="{StaticResource VerdictText}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding ReviewTag}" Style="{StaticResource ReviewTag}"/>
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Text="{Binding MainReason}" Margin="8,0" TextTrimming="CharacterEllipsis" ToolTip="{Binding MainReason}"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock Grid.Row="1" Text="{Binding ResultsEmptyText}" Style="{StaticResource Empty}"/>
+                    </Grid>
+                </Border>
+
+                <!-- What the scan could not check against (no Coop, no game). -->
+                <Border Grid.Row="3" Style="{StaticResource Keep.Note}" BorderBrush="{StaticResource Keep.Warning}" Margin="0,10,0,0"
+                        Visibility="{Binding HasNotice, Converter={StaticResource Shown}}">
+                    <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" Foreground="{StaticResource Keep.WarningInk}"/>
+                </Border>
+
+                <!-- The selected mod, with every signal. -->
+                <Border Grid.Row="4" Style="{StaticResource Keep.Card}" Margin="0,10,0,0" Padding="0">
+                    <Grid>
+                        <TextBlock Text="Select a mod in the table to see everything the scan found." Style="{StaticResource Empty}">
+                            <TextBlock.Visibility>
+                                <Binding Path="HasSelection">
+                                    <Binding.Converter>
+                                        <local:HiddenWhenTrue/>
+                                    </Binding.Converter>
+                                </Binding>
+                            </TextBlock.Visibility>
+                        </TextBlock>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="14,10"
+                                      Visibility="{Binding HasSelection, Converter={StaticResource Shown}}">
+                            <StackPanel DataContext="{Binding SelectedResult}">
+                                <TextBlock TextWrapping="Wrap" FontSize="15" FontWeight="SemiBold">
+                                    <Run Text="{Binding Name, Mode=OneWay}"/>
+                                    <Run Text="{Binding Version, Mode=OneWay}" Foreground="{StaticResource Keep.TextDim}" FontWeight="Normal"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding VerdictText}" Style="{StaticResource VerdictText}" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding Meaning}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                <TextBlock Text="{Binding ReviewMeaning}" Margin="0,4,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Line}">
+                                            <Setter Property="Foreground" Value="{StaticResource Keep.WarningInk}"/>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                                <TextBlock Text="{Binding Error}" Style="{StaticResource Problem}" Margin="0,6,0,0"/>
+                                <TextBlock Style="{StaticResource Keep.Dim}" TextWrapping="Wrap" Margin="0,8,0,0">
+                                    <Run Text="Folder"/>
+                                    <Run Text="{Binding Mod.Folder, Mode=OneWay}" Foreground="{StaticResource Keep.TextMain}"/>
+                                </TextBlock>
+                                <TextBlock Text="{Binding FilesText}" TextWrapping="Wrap" Margin="0,2,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource Line}">
+                                            <Setter Property="Foreground" Value="{StaticResource Keep.TextDim}"/>
+                                            <Setter Property="FontSize" Value="12.5"/>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+
+                                <TextBlock Text="What the scan found" Style="{StaticResource Keep.Label}" Margin="0,12,0,4"/>
+                                <TextBlock Text="Nothing to list." Foreground="{StaticResource Keep.TextDim}"
+                                           Visibility="{Binding HasNoSignals, Converter={StaticResource Shown}}"/>
+                                <ItemsControl ItemsSource="{Binding Signals}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border BorderBrush="{StaticResource Keep.Line}" BorderThickness="0,1,0,0" Padding="0,6">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="110"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="{Binding Weight}" Foreground="{StaticResource Keep.TextDim}" FontSize="12.5"/>
+                                                    <StackPanel Grid.Column="1">
+                                                        <TextBlock TextWrapping="Wrap">
+                                                            <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                            <Run Text="{Binding Kind, Mode=OneWay}" Foreground="{StaticResource Keep.TextDim}" FontSize="11.5"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="12.5"/>
+                                                        <TextBlock Text="{Binding Location}" TextWrapping="Wrap" FontSize="12.5" FontFamily="Consolas" Foreground="{StaticResource Keep.TextDim}"/>
+                                                        <TextBlock Text="{Binding Path}" FontSize="12.5" FontFamily="Consolas" Foreground="{StaticResource Keep.TextDim}">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock" BasedOn="{StaticResource Line}"/>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

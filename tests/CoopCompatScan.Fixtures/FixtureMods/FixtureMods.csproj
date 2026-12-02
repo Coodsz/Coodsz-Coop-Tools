@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Small fake mods, one per namespace, each showing one pattern the scanner must sort correctly.
+       Read by CoopCompatScanAnalyzerTests with Mono.Cecil; never run. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS0169;CA1822</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" />
+    <ProjectReference Include="..\GameStubs\GameStubs.csproj" />
+    <ProjectReference Include="..\FixtureHelpers\FixtureHelpers.csproj" />
+  </ItemGroup>
+
+</Project>

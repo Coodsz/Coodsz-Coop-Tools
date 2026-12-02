@@ -1,0 +1,5 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectDirectory)' == '$([System.IO.Path]::Combine($(MSBuildThisFileDirectory), CoopCompatScanner))'">
+    <Compile Include="$(MSBuildThisFileDirectory)CoopCompatScanner.PublicBuild/CoopInstall.cs" Link="PublicBuild/CoopInstall.cs" />
+  </ItemGroup>
+</Project>
