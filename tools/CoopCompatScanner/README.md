@@ -1,8 +1,9 @@
 # Coop Compat Scanner
 
-A window over [CoopCompatScan](../CoopCompatScan/README.md) for our own use: tick installed mods, click Scan, read
-the verdicts. It is English only and in no release zip. It runs the scan in its own process with the CoopCompatScan
-project's code (it starts no other program) and only reads files, so it never runs or changes a mod.
+A Windows window for [CoopCompatScan](../CoopCompatScan/README.md). Pick installed mods or a downloaded folder and
+read what the scanner found. It reads mod DLLs without running or changing them.
+
+See the [manual](MANUAL.md) for the window, verdicts and command line.
 
 ## Run it
 
@@ -47,6 +48,19 @@ writes `empty.png` (nothing found), `ready.png` (mods listed) and `results.png` 
 into the folder and exits with 0. No window opens. It draws the real view over the real logic, with made up mods: a
 sample `Modules` folder it writes under `<folder>\sample` and fixed reports, so no real mod, game or Steam folder is
 read. On a failure it exits with 1 and writes `render-error.txt` there.
+
+## Screenshots
+
+The renders use sample mods and sample paths.
+
+![Empty scanner](screenshots/empty.png)
+The scanner before it finds any folders or mods.
+
+![Ready to scan](screenshots/ready.png)
+Sample mods are selected and ready to scan.
+
+![Scan results](screenshots/results.png)
+Sample verdicts and the details for a selected mod.
 
 ## Code
 

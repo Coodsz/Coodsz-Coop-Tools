@@ -13,3 +13,12 @@ taom-compat/MODS.md text eol=lf
 # Keep git from changing their line endings on checkout.
 compat/RealmOfThronesCoopCompat/**/*.cs -text
 compat/CoodszCoopLink/src/*.cs -text
+
+# Keep the reviewed scanner port byte for byte across checkouts.
+tools/CoopCompatScan/** -text
+tools/CoopCompatScanner/** -text
+tools/CoopCompatScanner.PublicBuild/** -text
+tools/Directory.Build.targets -text
+tests/CoopCompatScan.Fixtures/** -text
+tests/BannerlordCoopLauncher.Tests/CoopCompatScan*Tests.cs -text
+tests/BannerlordCoopLauncher.Tests/ScanFixtures.cs -text
