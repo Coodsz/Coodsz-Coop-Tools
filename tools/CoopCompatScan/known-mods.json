@@ -1,0 +1,25 @@
+{
+  // Mods with a known Coop status, each with its source. atLeast and atMost: see KnownMod in Calibration.cs.
+  "mods": [
+    { "id": "Bannerlord.Diplomacy", "atLeast": "ThinAdapter", "source": "mods.json: known issues, needs Diplomacy.CoopCompat (compat/DiplomacyCoopCompat)" },
+    { "id": "ImprovedGarrisons", "atLeast": "ThinAdapter", "source": "mods.json: map desync and repeated wage changes; compat/ImprovedGarrisonsCoopCompat" },
+    { "id": "RBM", "atLeast": "ThinAdapter", "source": "mods.json: Broken, campaign economy drains town stocks" },
+    { "id": "MyLittleWarband", "atLeast": "ThinAdapter", "source": "mods.json: needed CoopModPatch for troop editing and recruiting" },
+    { "id": "SettlementCultureDrift", "atLeast": "ThinAdapter", "source": "mods.json: CoopModPatch was its legacy patch" },
+    { "id": "AgricultureEstate", "atLeast": "ThinAdapter", "source": "mods.json: needed the PSCoopBridge patch" },
+    { "id": "XorberaxLegacy", "atLeast": "ThinAdapter", "source": "mods.json: its code crashes a dedicated server; Banking needs a patch" },
+    { "id": "MoreNationsRemastered", "atLeast": "ThinAdapter", "source": "mods.json: needs MoreNationsRemastered COOP Fix" },
+    { "id": "Retinues", "atLeast": "ThinAdapter", "source": "Ryvius doc: Coop fork where the server owns every custom troop" },
+    { "id": "TAOM", "atLeast": "ThinAdapter", "source": "mods.json: works only with its own Coop compat module" },
+
+    { "id": "Bannerlord.CCsBanners", "atMost": "SettingsSyncOnly", "source": "mods.json: works in Coop (tested on 0.1.5)" },
+    { "id": "DismembermentPlus", "atMost": "SettingsSyncOnly", "source": "mods.json: works in Coop, same version everywhere (tested on 0.1.5)" },
+    { "id": "BetterTime", "atMost": "ThinAdapter", "source": "mods.json: works with a low speed up setting (tested on 0.1.5)" },
+    { "id": "OpenSourceArmory", "atMost": "WorksAsIs", "source": "mods.json: item mod, works (tested on 0.1.5)" },
+    { "id": "OpenSourceSaddlery", "atMost": "WorksAsIs", "source": "mods.json: item mod, works (tested on 0.1.5)" },
+    { "id": "OpenSourceWeaponry", "atMost": "WorksAsIs", "source": "mods.json: item mod, works (tested on 0.1.5)" },
+    { "id": "swadian armoury", "atMost": "WorksAsIs", "source": "mods.json: item mod, works (tested on 0.1.5)" },
+    { "id": "BahamutArmory", "atMost": "WorksAsIs", "source": "mods.json: item mod, works (tested on 0.1.5)" },
+    { "id": "Vlandian_steel_items", "atMost": "WorksAsIs", "source": "mods.json: item mod, works (tested on 0.1.5)" }
+  ]
+}

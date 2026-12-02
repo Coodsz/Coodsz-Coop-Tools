@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A server only DLL that patches a hook living in FixtureHooks.dll and primes it once at start up. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" />
+    <ProjectReference Include="..\GameStubs\GameStubs.csproj" />
+    <ProjectReference Include="..\FixtureHooks\FixtureHooks.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The window over tools\CoopCompatScan, for our own use (English only, in no release zip): tick installed mods, click
+    Scan, read the answers. It runs the scan in this process with that project's own code and only reads files.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>CoopCompatScanner</RootNamespace>
+    <AssemblyName>CoopCompatScanner</AssemblyName>
+    <Product>Coop Compat Scanner</Product>
+    <AssemblyTitle>Coop Compat Scanner</AssemblyTitle>
+    <Description>Coop Compat Scanner: reads installed Bannerlord mods and says how each should do in Coop</Description>
+    <Company>Coodsz</Company>
+    <Copyright>Copyright (c) 2026 Coodsz</Copyright>
+    <ApplicationIcon>..\..\assets\icons\coodsz-coop.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The scan itself, and the tools' own Steam lookup (SteamRegistry, SteamInstallFinder, CoopInstall). -->
+    <ProjectReference Include="..\CoopCompatScan\CoopCompatScan.csproj" />
+    <ProjectReference Include="..\..\src\BannerlordCoopLauncher.Core\BannerlordCoopLauncher.Core.csproj" />
+  </ItemGroup>
+
+  <!-- The Keep look the tools share. App.xaml merges the two files; KeepTheme.xaml needs NavRail for its Keep.Nav style. -->
+  <ItemGroup>
+    <Page Include="..\..\src\CoodszHost\Keep\KeepColors.xaml" Link="Keep\KeepColors.xaml" />
+    <Page Include="..\..\src\CoodszHost\Keep\KeepTheme.xaml" Link="Keep\KeepTheme.xaml" />
+    <Compile Include="..\..\src\CoodszHost\Shared\Frame\NavRail.cs" Link="Keep\NavRail.cs" />
+  </ItemGroup>
+
+  <!--
+    The window's logic (ScannerPaths, ModFinder, Verdicts, ScanEngine, ScanResults, ScannerViewModel) has no WPF in it.
+    tests\BannerlordCoopLauncher.Tests compiles those files itself, so a new logic file is added to its list too.
+  -->
+
+</Project>

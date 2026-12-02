@@ -38,3 +38,5 @@ jobs:
           dotnet build src/BurningEmpiresLauncher/BurningEmpiresLauncher.csproj --configuration Release
           dotnet build src/RealmOfThronesHost/RealmOfThronesHost.csproj --configuration Release
           dotnet build src/RealmOfThronesLauncher/RealmOfThronesLauncher.csproj --configuration Release
+      - name: Build the scanner window
+        run: dotnet build tools/CoopCompatScanner/CoopCompatScanner.csproj --configuration Release

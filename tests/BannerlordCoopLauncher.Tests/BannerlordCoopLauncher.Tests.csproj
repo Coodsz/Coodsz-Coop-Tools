@@ -147,6 +147,14 @@
     <Compile Include="..\..\src\CoodszHost\Shared\Frame\FrameRules.cs" Link="FrameRules.cs" />
     <Compile Include="..\..\src\CoodszHost\Services\McmKeepOwn.cs" Link="McmKeepOwn.cs" />
     <Compile Include="..\..\src\CoodszHost\Services\ModSettingsLive.cs" Link="ModSettingsLive.cs" />
+    <!-- The Coop Compat Scanner window's logic (folders, mod list, verdict labels, scan run, export), which needs no WPF. -->
+    <Compile Include="..\..\tools\CoopCompatScanner.PublicBuild\CoopInstall.cs" Link="CoopCompatScanner\PublicBuild\CoopInstall.cs" />
+    <Compile Include="..\..\tools\CoopCompatScanner\ScannerPaths.cs" Link="CoopCompatScanner\ScannerPaths.cs" />
+    <Compile Include="..\..\tools\CoopCompatScanner\ModFinder.cs" Link="CoopCompatScanner\ModFinder.cs" />
+    <Compile Include="..\..\tools\CoopCompatScanner\Verdicts.cs" Link="CoopCompatScanner\Verdicts.cs" />
+    <Compile Include="..\..\tools\CoopCompatScanner\ScanEngine.cs" Link="CoopCompatScanner\ScanEngine.cs" />
+    <Compile Include="..\..\tools\CoopCompatScanner\ScanResults.cs" Link="CoopCompatScanner\ScanResults.cs" />
+    <Compile Include="..\..\tools\CoopCompatScanner\ScannerViewModel.cs" Link="CoopCompatScanner\ScannerViewModel.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -156,6 +164,28 @@
     <ProjectReference Include="..\..\src\RealmOfThrones.Core\RealmOfThrones.Core.csproj" />
     <!-- The reader process the crash stack tests start (DumpStackSummary.ReadInChild). -->
     <ProjectReference Include="..\DumpSummaryHelper\DumpSummaryHelper.csproj" />
+    <!-- The mod compatibility scanner, and the fake mods its tests read (copied next to the tests, never loaded). -->
+    <ProjectReference Include="..\..\tools\CoopCompatScan\CoopCompatScan.csproj" />
+    <ProjectReference Include="..\CoopCompatScan.Fixtures\FixtureMods\FixtureMods.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" Link="FixtureMods.dll" />
+    <ProjectReference Include="..\CoopCompatScan.Fixtures\FixtureHelpers\FixtureHelpers.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" Link="FixtureHelpers.dll" />
+    <ProjectReference Include="..\CoopCompatScan.Fixtures\FixtureServerSide\FixtureServerSide.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" Link="FixtureServerSide.dll" />
+    <ProjectReference Include="..\CoopCompatScan.Fixtures\FixtureHooks\FixtureHooks.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" Link="FixtureHooks.dll" />
+    <ProjectReference Include="..\CoopCompatScan.Fixtures\FixtureBootstrap\FixtureBootstrap.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" Link="FixtureBootstrap.dll" />
+    <!-- The game stand ins, so the scanner can look members up on game types the way it does with the real game DLLs. -->
+    <ProjectReference Include="..\CoopCompatScan.Fixtures\GameStubs\GameStubs.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true"
+                      OutputItemType="Content" CopyToOutputDirectory="PreserveNewest" Link="GameStubs.dll" />
+    <Content Include="..\..\tools\CoopCompatScan\known-mods.json" Link="known-mods.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
